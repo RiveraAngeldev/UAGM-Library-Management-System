@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAGM Library</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>UAGM</h1>
+            <span>LIBRARY</span>
+        </div>
+
+        <nav>
+            <button data-page="home">Home</button>
+            <button data-page="loans">My Loans</button>
+
+            <button data-page="login" id="login-btn">
+                Log In
+            </button>
+
+            <button data-page="signup" id="signup-btn">
+                Sign Up
+            </button>
+
+            <span id="username"></span>
+
+            <button id="logout-btn" hidden>
+                Log Out
+            </button>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- HOME -->
+        <section id="home" class="page">
+
+            <div class="hero">
+
+                <h2>Find your next book.</h2>
+
+                <form id="search-form">
+                    <input type="search" id="search-input"  placeholder="Search by title, author or ISBN..." aria-label="Search books">
+                    <button type="submit">Search</button>
+                </form>
+
+                <div class="filters">
+
+                    <select id="genre" aria-label="Genre">
+                        <option value="">All Genres</option>
+                    </select>
+
+                    <label>
+                        <input type="checkbox" id="available">
+                        Available Only
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div class="catalog">
+                <h2>Book Catalog</h2>
+                <p id="books-message" role="status"></p>
+                <div id="books-container"></div>
+            </div>
+
+        </section>
+
+        <!-- LOGIN -->
+        <section id="login" class="page auth-page" hidden>
+
+            <form id="login-form" class="auth-form">
+
+                <h2>Welcome Back</h2>
+
+                <input type="email" name="email" placeholder="Email Address" aria-label="Email Address" autocomplete="email" required>
+
+                <input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+
+                <button type="submit">Log In</button>
+
+                <p id="login-message" role="status"></p>
+
+                <button type="button" class="text-button" data-page="signup">
+                    Create an account
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- SIGN UP -->
+        <section id="signup" class="page auth-page" hidden>
+
+            <form id="signup-form" class="auth-form">
+
+                <h2>Create Account</h2>
+
+                <input type="text" name="name" placeholder="Full Name" aria-label="Full Name" maxlength="100" required>
+
+                <input type="text" name="address" placeholder="Address" aria-label="Address" maxlength="100" required>
+
+                <input type="tel" name="phone_number" placeholder="Phone Number" aria-label="Phone Number" maxlength="20" required>
+
+                <input type="email" name="email" placeholder="Email Address" aria-label="Email Address" maxlength="100" required>
+
+                <input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="new-password" minlength="8" maxlength="255" required>
+
+                <button type="submit">Sign Up</button>
+
+                <p id="signup-message" role="status"></p>
+
+                <button type="button" class="text-button" data-page="login">
+                    Already have an account?
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- MY LOANS -->
+        <section id="loans" class="page" hidden>
+
+            <div class="catalog">
+
+                <h2>My Loans</h2>
+
+                <p id="loans-message" role="status"></p>
+
+                <div id="loans-container"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        UAGM Library | CPEN 455 | Group 8
+    </footer>
+
+    <script src="main.js"></script>
+
+</body>
+</html>
