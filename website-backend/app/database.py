@@ -5,7 +5,7 @@ from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
 
 load_dotenv()
-
+#MariaDB connection
 DATABASE_URL = URL.create(
     drivername="mysql+pymysql",
     username=os.getenv("DB_USER"),

@@ -1,65 +1,47 @@
-from fastapi import FastAPI, Depends
+import os
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy import text
-from sqlalchemy.orm import Session
-from app.database import engine, get_db
-from app.schemas import UserCreate
-from fastapi import HTTPException
-from sqlalchemy.exc import IntegrityError
 
-app = FastAPI()
+from app.database import engine
+from app.routes import books, user, loans
+
+app = FastAPI(title="UAGM Library API")
+
+# User sessions
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ["SESSION_SECRET"],
+    max_age=28800,
+    same_site="lax",
+    https_only=os.getenv(
+        "SESSION_HTTPS_ONLY", "false"
+    ).lower() == "true"
+)
+
+# API endpoints
+app.include_router(books.router, prefix="/api")
+app.include_router(user.router, prefix="/api/auth")
+app.include_router(loans.router, prefix="/api")
 
 
-@app.get("/")
-def home():
-    return {"message": "Backend is working"}
-
-
-@app.get("/hello")
-def hello():
-    return {"message": "Hello World"}
-
-
+# Test database connection
 @app.get("/database-test")
 def database_test():
-
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
 
-    return {"message": "MariaDB connection successful"}
+    return {"message": "Database connection successful"}
 
 
-@app.get("/users")
-def get_users(db: Session = Depends(get_db)):
+# Serve frontend
+frontend = Path(__file__).resolve().parents[2] / "frontend"
 
-    result = db.execute(text("SELECT * FROM users"))
-
-    return [dict(row) for row in result.mappings()]
-
-@app.post("/users", status_code=201)
-def create_user(user: UserCreate,
-                db: Session = Depends(get_db)):
-
-    query = text("""
-        INSERT INTO users (name, email)
-        VALUES (:name, :email)
-    """)
-
-    try:
-        result = db.execute(query, {
-            "name": user.name,
-            "email": user.email
-        })
-
-        db.commit()
-
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="User conflicts with an existing record"
-        )
-
-    return {
-        "message": "User created successfully",
-        "id": result.lastrowid
-    }
+app.mount(
+    "/",
+    StaticFiles(directory=frontend, html=True),
+    name="frontend"
+)
