@@ -3,13 +3,13 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.schemas import LoanCreate
+from app.routes.user import get_current_user
 
 router = APIRouter()
 
 
 # Display user's loans
-@router.get("/loans/{user_id}")
-def get_loans(user_id: int, db: Session = Depends(get_db)):
+def read_loans(user_id: int, db: Session):
 
     query = text("""
         SELECT l.loan_id, b.title, l.loan_date,
@@ -25,10 +25,27 @@ def get_loans(user_id: int, db: Session = Depends(get_db)):
     return [dict(row) for row in result.mappings()]
 
 
+@router.get("/loans/me")
+def my_loans(user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    return read_loans(user["id"], db)
+
+
+@router.get("/loans/{user_id}")
+def get_loans(user_id: int, user: dict = Depends(get_current_user),
+              db: Session = Depends(get_db)):
+    if user_id != user["id"] and user["role"] not in ("employee", "admin"):
+        raise HTTPException(status_code=403, detail="Access denied")
+    return read_loans(user_id, db)
+
+
 # Borrow a book
 @router.post("/loans", status_code=201)
 def borrow_book(loan: LoanCreate,
+                user: dict = Depends(get_current_user),
                 db: Session = Depends(get_db)):
+
+    if loan.user_id != user["id"] and user["role"] not in ("employee", "admin"):
+        raise HTTPException(status_code=403, detail="Access denied")
 
     # Lock the book during copy assignment
     db.execute(text("""
@@ -84,7 +101,11 @@ def borrow_book(loan: LoanCreate,
 # Return a book
 @router.patch("/loans/{loan_id}/return")
 def return_book(loan_id: int,
+                user: dict = Depends(get_current_user),
                 db: Session = Depends(get_db)):
+
+    if user["role"] not in ("employee", "admin"):
+        raise HTTPException(status_code=403, detail="Access denied")
 
     query = text("""
         UPDATE loan
