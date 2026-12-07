@@ -39,8 +39,6 @@ async function request(endpoint, method = "GET", data = null) {
     return response.json();
 }
 
-
-// Create HTML elements
 function addText(parent, tag, text, className = "") {
     const element = document.createElement(tag);
 
@@ -52,8 +50,6 @@ function addText(parent, tag, text, className = "") {
     return element;
 }
 
-
-// Search books
 async function loadBooks() {
     const container = document.getElementById("books-container");
     const message = document.getElementById("books-message");
@@ -98,8 +94,6 @@ async function loadBooks() {
     }
 }
 
-
-// Load genres
 async function loadGenres() {
     try {
         const genres = await request("/genres");
@@ -113,8 +107,6 @@ async function loadGenres() {
     }
 }
 
-
-// Search and filter events
 document.getElementById("search-form").onsubmit = event => {
     event.preventDefault();
     loadBooks();
@@ -123,8 +115,6 @@ document.getElementById("search-form").onsubmit = event => {
 document.getElementById("genre").onchange = loadBooks;
 document.getElementById("available").onchange = loadBooks;
 
-
-// Check user session
 async function checkSession() {
     let user = null;
 
@@ -144,8 +134,6 @@ async function checkSession() {
     return user;
 }
 
-
-// Login
 document.getElementById("login-form").onsubmit = async event => {
     event.preventDefault();
 
@@ -170,8 +158,6 @@ document.getElementById("login-form").onsubmit = async event => {
     }
 };
 
-
-// Sign Up
 document.getElementById("signup-form").onsubmit = async event => {
     event.preventDefault();
 
@@ -192,8 +178,6 @@ document.getElementById("signup-form").onsubmit = async event => {
     }
 };
 
-
-// Logout
 document.getElementById("logout-btn").onclick = async () => {
     try {
         await request("/auth/logout", "POST");
@@ -208,8 +192,6 @@ document.getElementById("logout-btn").onclick = async () => {
     }
 };
 
-
-// Load personal loans
 async function loadLoans() {
     const container = document.getElementById("loans-container");
     const message = document.getElementById("loans-message");
@@ -253,8 +235,6 @@ async function loadLoans() {
     }
 }
 
-
-// Calculate remaining time
 function updateTimers() {
     document.querySelectorAll(".countdown").forEach(timer => {
         const remaining = new Date(timer.dataset.due) - Date.now();
@@ -280,8 +260,6 @@ function updateTimers() {
     });
 }
 
-
-// Initialize application
 checkSession();
 loadBooks();
 loadGenres();
